@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猜数对决 · 人机大战</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="index.css" />
+  <link id="themeLink" rel="stylesheet" href="dark.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar__title">
+        <h1>猜数对决</h1>
+        <p id="subtitle">4 张卡牌 · 4 位数字（可重复） · 你先手 · 机器当裁判</p>
+        <p class="config-warn" id="configWarn" hidden>未能读取 config.json，已使用默认配置（cardCount 4 / dark）。file:// 直开受浏览器限制，请用本地服务器访问。</p>
+      </div>
+      <div class="topbar__actions">
+        <div class="round-badge">第 <span id="roundNum">1</span> 回合</div>
+        <button id="newGameBtn" class="btn btn--ghost">新游戏</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="stack">
+        <section class="panel panel--you" id="playerPanel">
+          <div class="panel__head">
+            <h2><span class="dot"></span>你</h2>
+            <span class="hint" id="playerHint">输入你猜对方的数字（0-9，可重复）</span>
+            <span class="mine mine--open" title="你的数字，机器需要猜中它">
+              我的数字 <strong id="myNumber">—</strong>
+            </span>
+          </div>
+
+          <div class="row">
+            <div class="cards" id="playerCards"></div>
+
+            <div class="controls">
+              <div class="keypad" id="keypad"></div>
+              <div class="panel__foot">
+                <button id="backspaceBtn" class="btn btn--ghost">退格</button>
+                <button id="submitBtn" class="btn btn--primary" disabled>提交猜测</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--judge">
+          <div class="judge">
+            <div class="judge__avatar">裁判</div>
+            <p class="judge__text" id="judgeText">游戏开始，你先猜。</p>
+            <ul class="legend" id="legend"></ul>
+          </div>
+        </section>
+
+        <section class="panel panel--ai" id="aiPanel">
+          <div class="panel__head">
+            <h2><span class="dot dot--dim"></span>机器</h2>
+            <span class="hint" id="aiHint">等待你先出牌</span>
+            <span class="mine mine--locked" id="aiNumberWrap" title="对方的数字，你需要猜中它">
+              它的数字 <strong id="aiNumber">* * * *</strong>
+            </span>
+          </div>
+
+          <div class="row">
+            <div class="cards" id="aiCards"></div>
+            <div class="controls controls--plain">
+              <div class="score" id="aiScore">暂无猜测</div>
+              <p class="tipline">机器每一轮都在猜你的数字，它报的数字和判定结果你都能看到</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel panel--records">
+        <div class="panel__head">
+          <h2>对局记录</h2>
+          <span class="hint">回合 · 谁 · 猜测 · 判定</span>
+        </div>
+        <ol class="record-list" id="historyList"></ol>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

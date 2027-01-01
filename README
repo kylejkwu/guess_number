@@ -1,0 +1,124 @@
+Number Duel: Human vs Machine - Game Rules
+==========================================
+
+1. Overview
+-----------
+You and the machine each hold a secret number, and you take turns guessing
+each other's number. After every guess the judge tells you how close that
+guess was to the answer. Whoever guesses the opponent's number first wins.
+
+
+2. Setup
+--------
+1. At the start of each game you and the machine each generate a random
+   N-digit number (default N = 4).
+2. Every digit is 0-9, and repeats are allowed (1122 and 0000 are both legal).
+3. Leading zeros are allowed, and the number must be exactly N digits long.
+4. Your number is public and shown under "My number"; the machine has to guess
+   it. The machine's number is hidden and shown as "* * * *", and you have to
+   guess it.
+5. You move first, the machine moves second.
+
+
+3. Turn flow
+------------
+A round runs in this order:
+
+1. Your move: enter N digits on the keypad and press "Submit guess".
+   You cannot submit until all N digits are filled; use "Backspace" to correct
+   your input.
+2. The judge scores your guess against the machine's number, position by
+   position.
+3. If your guess is correct you win immediately, the game ends, and the machine
+   does not get another move.
+4. Otherwise it is the machine's turn: it guesses your number and the judge
+   scores it the same way.
+5. If the machine's guess is correct, the machine wins and the game ends.
+6. If neither side guessed correctly, the round counter goes up by one and you
+   go back to step 1.
+
+
+4. Scoring (what the hints mean)
+--------------------------------
+The judge compares your guess with the opponent's number digit by digit and
+produces three kinds of marks:
+
+  ? digit and position both correct  - this position is fully correct
+  ? digit correct, position wrong    - the digit is in the answer, but not here
+  ? digit not in the answer          - this digit is no longer available
+
+The result is also summarised as "xAyB":
+
+  A (x) = digits with both the correct digit and the correct position
+  B (y) = digits that exist but sit in the wrong position
+
+Scoring uses multiset counting, so it never over-reports: positions that match
+exactly are paired first, then the remaining digits of the answer are used to
+pair "wrong position" hits. Duplicate digits in the answer therefore cannot
+inflate the count.
+
+Example: answer 1234
+  guess 1234  ->  4A0B   (all correct, you win)
+  guess 1243  ->  2A2B   (1 and 2 in place; 4 and 3 present but misplaced)
+  guess 4321  ->  0A4B   (all four digits present, all in the wrong place)
+  guess 1256  ->  2A0B   (1 and 2 in place; 5 and 6 absent)
+  guess 1111  ->  1A0B   (only the first 1 hits; the second 1 is already used
+                           up and does not count as "digit correct, position
+                           wrong")
+
+
+5. Winning and losing
+---------------------
+1. A correct guess = a full "digit and position correct" result, i.e. N A 0 B.
+2. If you guess correctly on your own turn, you win.
+3. If the machine guesses correctly on its turn, the machine wins.
+4. Every game has a winner; draws are impossible. A draw would only exist in
+   theory (both sides guessing correctly at once), but because turns alternate,
+   whoever moves first wins first.
+5. "New game" restarts at any time and resets all state and records.
+
+
+6. How the machine guesses
+--------------------------
+The machine uses candidate elimination:
+1. At the start of a game every N-digit combination (10^N of them) is a
+   candidate.
+2. After each scored guess it drops every candidate that would have produced a
+   different score.
+3. The next guess is picked at random from the surviving candidates.
+So the longer the game runs, the fewer possibilities remain and the more
+accurate the machine becomes.
+
+
+7. Difficulty settings (config.json)
+------------------------------------
+The rule parameters can be tuned in config.json; changes apply after a page
+reload:
+
+  cardCount     Number of digits N, default 4, range 1-6.
+                Larger = more digits, harder to guess.
+  theme         UI theme, "dark" or "light".
+  feedback      Which hints the judge may give; turning them off raises the
+                difficulty:
+    exact       Whether to show "digit and position both correct".
+                This must stay enabled, otherwise the game cannot be played.
+    present     Whether to show "digit correct, position wrong" (the B count).
+                When disabled only xA is shown, and the machine does not use
+                the B information either.
+    absent      Whether to show the "digit not in the answer" marks.
+                When disabled, non-matching positions are all shown as unknown.
+
+Note: when the page is opened via file://, the browser may not be able to read
+config.json. In that case it falls back to the default settings (N = 4, dark)
+and a notice is shown at the top of the page. Serving the folder from a local
+server (for example python -m http.server) is recommended.
+
+
+8. UI at a glance
+-----------------
+  My number     Your answer; the machine is guessing it
+  Its number    The machine's answer; always hidden, you must guess it
+  Round n       Current round number
+  Game log      Chronological list of each round: who guessed, the guess, and
+                the scoring result
+  Judge         Text feedback for the current action plus the legend of marks

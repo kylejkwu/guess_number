@@ -1,0 +1,9 @@
+{
+  "cardCount": 4,
+  "theme": "dark",
+  "feedback": {
+    "exact": { "enabled": true, "label": "数字和位置都对" },
+    "present": { "enabled": true, "label": "数字对，位置错" },
+    "absent": { "enabled": true, "label": "没有这个数字" }
+  }
+}

@@ -109,6 +109,13 @@ body {
   border-color: var(--btn-hover-line);
 }
 
+/* 链接按钮（如「联机对战」入口）与普通按钮对齐 */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .btn--primary {
   flex: 1;
   font-weight: 600;

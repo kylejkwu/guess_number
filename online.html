@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猜数对决 · 局域网联机</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="online.css" />
+  <link id="themeLink" rel="stylesheet" href="dark.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar__title">
+        <h1>猜数对决 <span class="topbar__mode">联机</span></h1>
+        <p id="subtitle">4 张卡牌 · 4 位数字（可重复） · 局域网 P2P · 创建方先手</p>
+        <p class="config-warn" id="configWarn" hidden>未能读取 config.json，已使用默认配置。请用本地服务器访问本页。</p>
+      </div>
+      <div class="topbar__actions">
+        <div class="round-badge">第 <span id="roundNum">1</span> 回合</div>
+        <button id="rematchBtn" class="btn btn--ghost" disabled>再来一局</button>
+        <a class="btn btn--ghost" href="index.html">单机人机</a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="stack">
+        <section class="panel panel--connect" id="connectPanel">
+          <div class="panel__head">
+            <h2><span class="dot"></span>联机</h2>
+            <span class="pill" id="connStatus">未连接</span>
+            <span class="hint" id="roleHint">A 创建房间，B 加入房间</span>
+            <button id="reconnectBtn" class="btn btn--ghost" hidden>重新连接</button>
+          </div>
+
+          <div class="connect__grid" id="connectGrid">
+            <div class="connect__col">
+              <h3>A · 创建房间</h3>
+              <button id="createBtn" class="btn btn--primary">创建房间</button>
+              <textarea id="myCode" class="code" readonly placeholder="点上面的按钮生成本方连接码"></textarea>
+              <button id="copyBtn" class="btn btn--ghost" disabled>复制我的连接码</button>
+            </div>
+            <div class="connect__col">
+              <h3>B · 加入房间</h3>
+              <textarea id="peerCode" class="code" placeholder="把对方发来的连接码粘贴到这里"></textarea>
+              <div class="connect__actions">
+                <button id="joinBtn" class="btn btn--ghost">生成应答码</button>
+                <button id="applyBtn" class="btn btn--primary">完成连接</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="connect__hint" id="connectHint">
+            同一局域网内：一方点「创建房间」，把连接码发给对方；对方粘贴后点「生成应答码」，再把应答码发回；创建方粘贴应答码后点「完成连接」。
+          </p>
+        </section>
+
+        <section class="panel panel--you" id="playerPanel">
+          <div class="panel__head">
+            <h2><span class="dot"></span>我方</h2>
+            <span class="hint" id="playerHint">等待连接</span>
+            <span class="mine mine--open" title="你的数字，对手需要猜中它">
+              我的数字 <strong id="myNumber">—</strong>
+            </span>
+          </div>
+
+          <div class="row">
+            <div class="cards" id="playerCards"></div>
+
+            <div class="controls">
+              <div class="keypad" id="keypad"></div>
+              <div class="panel__foot">
+                <button id="backspaceBtn" class="btn btn--ghost">退格</button>
+                <button id="submitBtn" class="btn btn--primary" disabled>提交猜测</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--judge">
+          <div class="judge">
+            <div class="judge__avatar">裁判</div>
+            <p class="judge__text" id="judgeText">连接成功即可开始对局。</p>
+            <ul class="legend" id="legend"></ul>
+          </div>
+        </section>
+
+        <section class="panel panel--ai" id="peerPanel">
+          <div class="panel__head">
+            <h2><span class="dot dot--dim"></span>对手</h2>
+            <span class="hint" id="peerHint">未连接</span>
+            <span class="mine mine--locked" id="peerNumberWrap" title="对方的数字，你需要猜中它">
+              它的数字 <strong id="peerNumber">* * * *</strong>
+            </span>
+          </div>
+
+          <div class="row">
+            <div class="cards" id="peerCards"></div>
+            <div class="controls controls--plain">
+              <div class="score" id="peerScore">暂无猜测</div>
+              <p class="tipline">对手每一轮都在猜你的数字，它报的数字和判定结果你都能看到</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel panel--records">
+        <div class="panel__head">
+          <h2>对局记录</h2>
+          <span class="hint">回合 · 谁 · 猜测 · 判定</span>
+        </div>
+        <ol class="record-list" id="historyList"></ol>
+        <p class="verify" id="verifyBadge">终局后双方公开数字，互相校验本局是否被改动</p>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="js/online.js"></script>
+</body>
+</html>

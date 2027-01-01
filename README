@@ -43,9 +43,9 @@ A round runs in this order:
 The judge compares your guess with the opponent's number digit by digit and
 produces three kinds of marks:
 
-  ? digit and position both correct  - this position is fully correct
-  ? digit correct, position wrong    - the digit is in the answer, but not here
-  ? digit not in the answer          - this digit is no longer available
+  ● digit and position both correct  - this position is fully correct
+  ○ digit correct, position wrong    - the digit is in the answer, but not here
+  × digit not in the answer          - this digit is no longer available
 
 The result is also summarised as "xAyB":
 
@@ -122,3 +122,47 @@ server (for example python -m http.server) is recommended.
   Game log      Chronological list of each round: who guessed, the guess, and
                 the scoring result
   Judge         Text feedback for the current action plus the legend of marks
+
+
+9. LAN multiplayer (player to player)
+-------------------------------------
+Two devices on the same LAN can play each other directly. Data flows straight
+between the two browsers: no server relays it, and no public network is needed.
+
+1. Start a static server in the project root, for example
+   python -m http.server 8000.
+2. On both devices open http://<LAN IP of the computer>:8000/online.html in a
+   browser (do not open it via file://, the browser blocks ES modules).
+3. One side clicks "Create room" and sends the connection code to the other
+   side with "Copy my code".
+4. The other side pastes that code into the right-hand text box, clicks
+   "Generate answer code" and sends the answer code back.
+5. The host pastes the answer code into the right-hand box and clicks
+   "Complete connection". Once both sides show "Connected" the game starts
+   automatically, with the host moving first.
+
+LAN match rules
+---------------
+1. Each player gets an N-digit number at the start; your own number is shown
+   only on your own screen.
+2. The player whose turn it is guesses the opponent's number; the side holding
+   that number scores the guess on the spot and sends A/B back.
+3. Whoever guesses the opponent's number first wins.
+4. At the end both sides reveal their numbers and the browser automatically
+   verifies two things:
+   - the revealed number matches the hash commitment submitted at the start
+     (the number was not altered mid-game);
+   - every score the opponent sent matches the revealed number (no score was
+     misreported).
+   The result is shown in the verification badge below the "Game log" panel.
+5. After the match, "Play again" continues once the opponent confirms; there is
+   no need to exchange codes again, and the first move alternates every game.
+
+Troubleshooting a connection
+----------------------------
+If the status stays at "Establishing direct connection", check in order:
+1. Both devices are on the same subnet and the same Wi-Fi, and the router has
+   no AP isolation enabled;
+2. Both sides use Chrome / Edge (mDNS resolution of LAN candidates is more
+   reliable there);
+3. The page was opened over http://, not file://.
